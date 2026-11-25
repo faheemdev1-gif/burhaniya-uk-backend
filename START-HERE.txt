@@ -1,0 +1,12 @@
+BURHANIYA UK 2.3.0 — VERCEL
+
+1. Back up your current project folders, especially backend .env and data/.
+2. Copy these complete files into the matching project folder. Keep your own .env and data/.
+3. Open DEPLOY-ON-VERCEL.md. It gives the exact commands and every variable.
+4. Create MongoDB Atlas, then migrate existing data BEFORE the first backend deployment.
+5. Create a SECOND Vercel project for the backend. Keep your existing frontend project.
+6. Set frontend BACKEND_ORIGIN to the backend production URL, and VITE_API_URL=/api.
+7. Configure Stripe and email; complete the live acceptance checks in the guide.
+
+Do not upload .env, SQLite files, node_modules or private credentials to GitHub.
+Local servers still run with backend npm start and frontend npm run dev.

@@ -1,19 +1,23 @@
 {
   "name": "burhaniya-uk-backend",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.3.0",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/index.mjs",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.mjs",
     "test": "node --test tests/*.test.mjs",
-    "build": "node --check src/index.mjs && node --check src/app.mjs",
-    "outbox": "node --env-file-if-exists=.env scripts/process-outbox.mjs"
+    "build": "node --check server.mjs && node --check src/index.mjs && node --check src/app.mjs",
+    "outbox": "node --env-file-if-exists=.env scripts/process-outbox.mjs",
+    "check-stripe": "node --env-file-if-exists=.env scripts/check-stripe-config.mjs",
+    "migrate:check": "node --env-file-if-exists=.env scripts/migrate-to-mongodb.mjs",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate-to-mongodb.mjs --apply"
   },
   "dependencies": {
+    "@vercel/functions": "3.11.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^5.1.0",
