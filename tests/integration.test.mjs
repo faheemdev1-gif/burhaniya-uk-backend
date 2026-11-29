@@ -122,12 +122,12 @@ const inlineEnv={STRIPE_SECRET_KEY:'sk_test_offline',STRIPE_PUBLISHABLE_KEY:'pk_
 test('on-page Checkout sessions use custom UI and preserve donor/Gift Aid details without marking a payment paid',async()=>{
  const f=await fixture(inlineEnv);try{
   const input={amountPence:2500,currency:'gbp',frequency:'once',submissionId:'custom-donation-offline-001',paymentUI:'custom'};
-  const caps=(await f.request('/capabilities')).data;assert.equal(caps.donationVersion,2);assert.equal(caps.paymentUI,'custom');assert.equal(caps.stripePublishableKey,inlineEnv.STRIPE_PUBLISHABLE_KEY);assert(!JSON.stringify(caps).includes(inlineEnv.STRIPE_SECRET_KEY));
+  const caps=(await f.request('/capabilities')).data;assert.equal(caps.donationVersion,3);assert.equal(caps.paymentUI,'custom');assert.equal(caps.stripePublishableKey,inlineEnv.STRIPE_PUBLISHABLE_KEY);assert(!JSON.stringify(caps).includes(inlineEnv.STRIPE_SECRET_KEY));
   const r=await f.request('/donations/checkout',{method:'POST',body:input});assert.equal(r.res.status,200,JSON.stringify(r.data));assert(r.data.clientSecret.includes('_secret_'));assert.equal(r.data.url,undefined);assert.equal(r.res.headers.get('cache-control'),'no-store');
   const params=f.checkoutParams.params;assert.equal(params.ui_mode,'custom');assert.equal(params.mode,'payment');assert.equal(params.line_items[0].price_data.unit_amount,2500);assert.equal(params.submit_type,undefined);assert.equal(params.success_url,undefined);assert.equal(params.cancel_url,undefined);assert(params.return_url.endsWith('/donation/return?session_id={CHECKOUT_SESSION_ID}'));
-  const details=await f.request('/donations/details',{method:'POST',body:{submissionId:input.submissionId,donor:testDonor,giftAid:true}});assert.equal(details.res.status,200,JSON.stringify(details.data));
+  const details=await f.request('/donations/details',{method:'POST',body:{submissionId:input.submissionId,donor:testDonor,giftAid:true,giftAidVersion:'2026-11-v2'}});assert.equal(details.res.status,200,JSON.stringify(details.data));
   let saved=await f.store.get('donations',hash(input.submissionId));assert.equal(saved.status,'created');assert.equal(saved.donor.email,testDonor.email);assert.equal(saved.giftAid.donorName,'Test Donor');assert.equal(saved.giftAid.homeAddress.postcode,testDonor.address.postcode);assert(saved.giftAid.acceptedAt);assert(saved.giftAid.text.includes('pay the shortfall'));const acceptedAt=saved.giftAid.acceptedAt;
-  await f.request('/donations/details',{method:'POST',body:{submissionId:input.submissionId,donor:testDonor,giftAid:true}});saved=await f.store.get('donations',hash(input.submissionId));assert.equal(saved.giftAid.acceptedAt,acceptedAt);
+  await f.request('/donations/details',{method:'POST',body:{submissionId:input.submissionId,donor:testDonor,giftAid:true,giftAidVersion:'2026-11-v2'}});saved=await f.store.get('donations',hash(input.submissionId));assert.equal(saved.giftAid.acceptedAt,acceptedAt);
   assert.equal((await f.request('/admin/records/donations')).res.status,401);
   await f.store.put('donations',saved.id,{...saved,status:'paid'});assert.equal((await f.request('/donations/details',{method:'POST',body:{submissionId:input.submissionId,donor:{...testDonor,firstName:'Changed'},giftAid:false}})).res.status,409);
  }finally{await f.close();}
@@ -136,9 +136,9 @@ test('monthly on-page sessions use subscriptions and invalid donor declarations 
  const f=await fixture(inlineEnv);try{
   const body={amountPence:500,currency:'gbp',frequency:'monthly',submissionId:'custom-monthly-offline-001',paymentUI:'custom'};
   assert.equal((await f.request('/donations/checkout',{method:'POST',body})).res.status,200);assert.equal(f.checkoutParams.params.mode,'subscription');assert.equal(f.checkoutParams.params.line_items[0].price_data.recurring.interval,'month');assert.equal(f.checkoutParams.params.submit_type,undefined);
-  for(const donor of [{...testDonor,address:{...testDonor.address,postcode:''}},{...testDonor,address:{...testDonor.address,country:'ZZ'}},{...testDonor,email:'bad'}])assert.equal((await f.request('/donations/details',{method:'POST',body:{submissionId:body.submissionId,donor,giftAid:true}})).res.status,400);
-  assert.equal((await f.request('/donations/details',{method:'POST',body:{submissionId:body.submissionId,donor:{...testDonor,address:{...testDonor.address,country:'IT'}},giftAid:true}})).res.status,400);
-  assert.equal((await f.request('/donations/details',{method:'POST',body:{submissionId:body.submissionId,donor:testDonor,giftAid:true}})).res.status,200);assert((await f.store.get('donations',hash(body.submissionId))).giftAid.text.includes('this monthly instruction'));
+  for(const donor of [{...testDonor,address:{...testDonor.address,postcode:''}},{...testDonor,address:{...testDonor.address,country:'ZZ'}},{...testDonor,email:'bad'}])assert.equal((await f.request('/donations/details',{method:'POST',body:{submissionId:body.submissionId,donor,giftAid:true,giftAidVersion:'2026-11-v2'}})).res.status,400);
+  assert.equal((await f.request('/donations/details',{method:'POST',body:{submissionId:body.submissionId,donor:{...testDonor,address:{...testDonor.address,country:'IT'}},giftAid:true,giftAidVersion:'2026-11-v2'}})).res.status,200);assert.equal((await f.store.get('donations',hash(body.submissionId))).giftAid.nonUKDonor,true);
+  assert.equal((await f.request('/donations/details',{method:'POST',body:{submissionId:body.submissionId,donor:testDonor,giftAid:true,giftAidVersion:'2026-11-v2'}})).res.status,200);assert((await f.store.get('donations',hash(body.submissionId))).giftAid.text.includes('this monthly instruction'));
  }finally{await f.close();}
 });
 test('on-page payments require a matching publishable key and Gift Aid stays opt-in',async()=>{
@@ -147,7 +147,7 @@ test('on-page payments require a matching publishable key and Gift Aid stays opt
   assert.equal((await f.request('/donations/checkout',{method:'POST',body:{amountPence:1000,currency:'gbp',frequency:'once',submissionId:'misconfigured-on-page-001',paymentUI:'custom'}})).res.status,503);
  }finally{await f.close();}
  const g=await fixture({...inlineEnv,ENABLE_GIFT_AID:'false'});try{
-  const input={amountPence:1000,currency:'gbp',frequency:'once',submissionId:'gift-aid-opt-in-offline',donor:testDonor,giftAid:true};assert.equal((await g.request('/donations/checkout',{method:'POST',body:input})).res.status,400);
+  const input={amountPence:1000,currency:'gbp',frequency:'once',submissionId:'gift-aid-opt-in-offline',donor:testDonor,giftAid:true,giftAidVersion:'2026-11-v2'};assert.equal((await g.request('/donations/checkout',{method:'POST',body:input})).res.status,400);
   input.giftAid=false;assert.equal((await g.request('/donations/checkout',{method:'POST',body:input})).res.status,200);assert.equal((await g.store.get('donations',hash(input.submissionId))).giftAid,null);
  }finally{await g.close();}
 });
@@ -157,5 +157,21 @@ test('donation banner and form photographs can be updated individually while hom
   const chosen=d.content.media[0].url;
   const r=await f.request('/admin/media/commit',{method:'POST',auth:true,body:{...d,operation:'assign',target:{section:'donation',key:'formImage'},url:chosen}});assert.equal(r.res.status,200,JSON.stringify(r.data));assert.equal(r.data.placements,1);
   const live=(await f.request('/site-content')).data;assert.equal(live.donation.formImage,chosen);assert.equal(live.donation.heroImage,before.donation.heroImage);assert.deepEqual(live.home,before.home);
+ }finally{await f.close();}
+});
+
+test('payment contact alone is accepted, and opting out removes previously declared personal details',async()=>{
+ const f=await fixture(inlineEnv);try{
+  const body={amountPence:1000,currency:'gbp',frequency:'once',submissionId:'conditional-gift-aid-offline',paymentUI:'custom'};
+  assert.equal((await f.request('/donations/checkout',{method:'POST',body})).res.status,200);
+  const save=payload=>f.request('/donations/details',{method:'POST',body:{submissionId:body.submissionId,...payload}});
+  assert.equal((await save({donor:{email:testDonor.email},giftAid:false})).res.status,200);
+  let row=await f.store.get('donations',hash(body.submissionId));assert.deepEqual(row.donor,{email:testDonor.email});assert.equal(row.giftAid,null);assert.equal(row.name,'');
+  assert.equal((await save({donor:{email:testDonor.email},giftAid:true,giftAidVersion:'2026-11-v2'})).res.status,400);
+  assert.equal((await save({donor:testDonor,giftAid:true,giftAidVersion:'2026-11-v1'})).res.status,400);
+  assert.equal((await save({donor:testDonor,giftAid:true,giftAidVersion:'2026-11-v2'})).res.status,200);
+  row=await f.store.get('donations',hash(body.submissionId));assert.equal(row.giftAid.version,'2026-11-v2');assert.equal(row.giftAid.nonUKDonor,false);
+  assert.equal((await save({donor:testDonor,giftAid:false})).res.status,200);
+  row=await f.store.get('donations',hash(body.submissionId));assert.deepEqual(row.donor,{email:testDonor.email});assert.equal(row.giftAid,null);assert.equal(row.name,'');
  }finally{await f.close();}
 });

@@ -1,3 +1,7 @@
+# Gift Aid update — version 2.4.0
+
+Read **GIFT-AID-UPDATE.md** for the conditional donor form and deployment instructions. Both frontend and backend must be updated together. No database migration or administrator reset is required.
+
 # Burhaniya UK backend 2.3.0
 
 Start with **[DEPLOY-ON-VERCEL.md](DEPLOY-ON-VERCEL.md)**. It includes the exact Vercel project settings, environment variables, local data migration and launch tests. Use the matched frontend and backend 2.3.0 packages.
