@@ -14,3 +14,11 @@ test('non-resident UK taxpayers can declare using full overseas addresses; Chann
  const overseas=make({...person,address:{country:'IT',line1:'1 Example Street',city:'Milan',postcode:'20100'}});assert.equal(overseas.giftAid.nonUKDonor,true);
  for(const country of ['GG','JE','IM']){const result=make({...person,address:{country,line1:'1 Example Street',city:'Example Town',postcode:'not stored'}});assert.equal(result.donor.address.postcode,'');assert.equal(result.giftAid.nonUKDonor,true);}
 });
+
+test('Gift Aid requires a complete UK postcode, normalises it and retains the charity reference',()=>{
+ const result=donorDetails({donor:{...person,address:{...person.address,postcode:' w2  5es '}},giftAid:true,giftAidVersion:declarationVersion},'Example Charity',true,'1041647');
+ assert.equal(result.donor.address.postcode,'W2 5ES');assert.equal(result.giftAid.charityNumber,'1041647');
+ for(const postcode of ['W2','abc','12345'])assert.throws(()=>make({...person,address:{...person.address,postcode}}),/full UK postcode/);
+ // Non-Gift-Aid donors must not be forced to provide an address at all.
+ assert.deepEqual(make({...person,address:{postcode:'invalid'}},{giftAid:false}).donor,{email:person.email});
+});

@@ -1,6 +1,7 @@
-BURHANIYA UK 2.4.0 — CONDITIONAL GIFT AID
+TARIQA BURHANIYA DISUQIYA SHADHULIYA — website update 2.4.1
 
-Read GIFT-AID-UPDATE.md first. Update BOTH repositories.
-Preserve .env, .env.local, data and Git folders.
-No new database, account reset or SQLite migration is needed.
-The charity must confirm HMRC recognition before ENABLE_GIFT_AID=true is set.
+Read DONATE-AND-GIFT-AID-UPDATE.md for installation, the Gift Aid activation setting and verification.
+
+Copy into the existing project. Preserve .env, .env.local, .git and data.
+Do not rerun the SQLite migration or create-admin.
+Deploy both matching projects. HMRC recognition must be confirmed before ENABLE_GIFT_AID=true.

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "settings": {
     "name": "TARIQA BURHANIYA DISUQIYA SHADHULIYA",
-    "organisation": "Al Burhaniya UK",
+    "organisation": "TARIQA BURHANIYA DISUQIYA SHADHULIYA",
     "email": "admin@burhaniya.org.uk",
     "phone": "+44 7866 699995",
     "address": "258 Harrow Road, London, W2 5ES",
@@ -11,13 +11,13 @@
     "logo": ""
   },
   "home": {
-    "eyebrow": "A welcoming community in London",
+    "eyebrow": "A welcoming spiritual community",
     "title": "A place to belong.",
     "accent": "People to grow with.",
     "intro": "Good company. A little calm. A shared purpose. Meet a community where different backgrounds and generations come together — and your first visit starts with a simple hello.",
     "heroImage": "/images/gathering.webp",
     "welcomeTitle": "Come as you are.\nFind your place.",
-    "welcomeBody": "We are a London-based community guided by spiritual values and care for others. Our approach connects reflection with how we treat people: listening with patience, respecting dignity and looking for useful ways to help.\n\nWhether you are curious about the Burhaniya path, looking for community or ready to lend a hand, start with a conversation. Ask the team about current activities and a suitable first visit.",
+    "welcomeBody": "We are a community guided by spiritual values and care for others. Our approach connects reflection with how we treat people: listening with patience, respecting dignity and looking for useful ways to help.\n\nWhether you are curious about the Burhaniya path, looking for community or ready to lend a hand, start with a conversation. Ask the team about current activities and a suitable first visit.",
     "welcomeImage": "/images/gathering.webp",
     "slides": [
       {
@@ -57,7 +57,7 @@
   ],
   "copy": {
     "components.skip-to-content.0a4470": "Skip to content",
-    "components.london-united-kingdom.742f70": " London, United Kingdom",
+    "components.spirituality-community-connection": "Spirituality · Community · Connection",
     "components.a-shared-path-a-welcoming-community-.9ce436": "A shared path. A welcoming community.",
     "components.get-in-touch.c9ec74": " Get in touch",
     "components.community-wellbeing-belonging.e6b6c7": "Community · Wellbeing · Belonging",
@@ -296,7 +296,7 @@
       "eyebrow": "Our community",
       "title": "Different journeys.\nA shared sense of belonging.",
       "intro": "A community grows through the care we offer each other. Ours brings spiritual reflection and everyday compassion together.",
-      "body": "Al Burhaniya UK is a London-based charity. Our spiritual values draw on the Burhaniya Sufi tradition, rooted in Islam, with an emphasis on remembrance, good character and service to others.\n\nIn the Burhaniya collection, a 2010 annual address connects spiritual conduct with compassion and help for people regardless of their background, religion or gender. It also encourages service to family, neighbourhood and society. These themes guide how we describe reflection, care and community on this website.\n\nIf you are curious about the path, looking for company or interested in contributing, contact the team. Ask about current activities, what a gathering involves and any practical arrangements before you visit.",
+      "body": "TARIQA BURHANIYA DISUQIYA SHADHULIYA is a charity. Our spiritual values draw on the Burhaniya Sufi tradition, rooted in Islam, with an emphasis on remembrance, good character and service to others.\n\nIn the Burhaniya collection, a 2010 annual address connects spiritual conduct with compassion and help for people regardless of their background, religion or gender. It also encourages service to family, neighbourhood and society. These themes guide how we describe reflection, care and community on this website.\n\nIf you are curious about the path, looking for company or interested in contributing, contact the team. Ask about current activities, what a gathering involves and any practical arrangements before you visit.",
       "image": "/images/gathering.webp"
     },
     "programmes": {
@@ -406,7 +406,7 @@
       "category": "Community",
       "date": "",
       "time": "Please contact the team",
-      "location": "London · venue to be confirmed",
+      "location": "Venue to be confirmed",
       "summary": "Meet the community, ask questions and find out how to take part.",
       "body": "Interested in visiting? Let us know a little about what brings you here, and the team can explain the next opportunity to join us.\n\nYou do not need previous experience of the Burhaniya tradition. Please confirm the date, venue and visiting arrangements with us before travelling.",
       "image": "/images/gathering.webp",
@@ -419,7 +419,7 @@
       "category": "Reflection",
       "date": "",
       "time": "Please contact the team",
-      "location": "London · venue to be confirmed",
+      "location": "Venue to be confirmed",
       "summary": "Explore spiritual reflection in a thoughtful, welcoming setting.",
       "body": "Ask about opportunities for shared remembrance and spiritual reflection. The team can explain what to expect and help you decide whether a gathering is right for you.\n\nThe schedule and attendance arrangements will be confirmed directly with you.",
       "image": "/images/relaxing.webp",
@@ -432,7 +432,7 @@
       "category": "Volunteering",
       "date": "",
       "time": "Please contact the team",
-      "location": "London · venue to be confirmed",
+      "location": "Venue to be confirmed",
       "summary": "Discover how your time and skills could support community activities.",
       "body": "Tell us about your interests, skills and availability. The team can discuss current volunteering opportunities and any checks, training or practical arrangements needed for the role.\n\nAn enquiry does not commit you to volunteering or reserve a place at an event.",
       "image": "/images/volunteers.webp",

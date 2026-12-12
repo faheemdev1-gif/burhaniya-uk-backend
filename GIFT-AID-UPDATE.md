@@ -1,41 +1,65 @@
-# Conditional Gift Aid donor details — 2.4.0
+# Donate button, Gift Aid and charity name — 2.4.1
 
-The donation form keeps its existing layout and on-page Stripe payment fields. The separate name and home-address fields now appear only when Gift Aid is selected. The checkbox starts unchecked. Unticking it hides those fields and removes them from the submitted and stored donation details. Phone number is no longer requested.
+Website name: TARIQA BURHANIYA DISUQIYA SHADHULIYA
+Prepared 12 December 2026 from the current GitHub frontend 1bdf516 and backend 85c638e.
 
-Email remains required as payment contact because the current Stripe Checkout integration requires a customer email. It is not described as a Gift Aid requirement. Stripe's own secure payment fields may still request billing information for the chosen payment method. The Gift Aid home address is kept separate from card billing details.
+## What changes
 
-## HMRC requirements checked on 29 November 2026
+- A prominent green Donate button links directly to /donate. It remains visible beside the mobile menu, including when that menu is closed.
+- Existing first-visit navigation remains available. The donation page stays a single form with the existing photographs, amount selection, email contact and on-page Stripe card fields. There is no step-by-step checkout.
+- Gift Aid starts unchecked. Selecting it reveals the required name and home-address fields. Unticking it removes those inputs and excludes their values from the submitted and stored non-Gift-Aid donation.
+- The Gift Aid explanation shows, for example, that a £10 gift could become £12.50 for the charity while the donor still pays £10. The extra is reclaimed from HMRC by the charity. The page does not promise a donor refund or submit HMRC claims.
+- The declaration identifies the charity, states whether it covers this donation or this monthly instruction, confirms UK taxpayer status and explains the donor's responsibility for any qualifying-tax shortfall across their gifts.
+- A full UK postcode is required and normalised on the server. Overseas qualifying UK taxpayers remain supported with their home-address details. Card billing information remains separate from the Gift Aid home address.
+- The server retains the declaration text/version, acceptance timestamp, charity name/number and donor details on the existing donation record. Existing paid declaration records are not rewritten.
+- All active public/admin branding and new email/payment descriptions use the requested charity name. London-based branding is removed. Existing postal addresses and real event locations remain as contact facts.
 
-An online tick box can give Gift Aid consent. The declaration must identify the charity, donor, covered donation(s) and home address, and explain the responsibility to pay any shortfall where qualifying UK Income Tax/Capital Gains Tax does not cover Gift Aid claimed across the donor's gifts. Merely confirming UK-taxpayer status is insufficient.
+## Existing saved content and photos
 
-For UK addresses HMRC accepts a house number/name and full postcode; the form also allows optional town and address lines. For non-UK donors it requests the full overseas address. Non-UK residence does not itself prevent a qualifying UK taxpayer from giving Gift Aid. Channel Islands/Isle of Man declarations are marked non-UK and their postcodes are not stored.
+The backend automatically corrects the named legacy branding in both published and draft content when it starts. It keeps each version separate, preserves custom text/photos/contact details, and saves the original content as revision snapshots before changing it. The update is atomic, retries a revision conflict and is idempotent. It does not reset users, passwords, images, donations or the database. Historical accepted Gift Aid declarations stay untouched.
 
-The server records a versioned copy of the declaration, charity name, donor name/home address, scope and acceptance timestamp on the donation record. This does not itself submit a claim to HMRC. Keep records for the HMRC-required period and handle declaration changes/cancellations through the charity. See HMRC's retention guidance for one-off and enduring declarations.
+## Install in the two existing projects
 
-## Update the two existing repositories
+1. Keep a backup of your existing folders.
+2. Copy the files inside burhaniya-uk-frontend into your existing frontend folder. Copy the files inside burhaniya-uk-backend into your existing backend folder (called burhaniya-uk-backend-publish on your Mac). Preserve .env, .env.local, .git and data; do not delete the whole existing folder.
+3. Run these commands separately in EACH project:
 
-1. Back up your local folders. Copy the frontend package into burhaniya-uk-frontend and the backend package into burhaniya-uk-backend-publish. Preserve your .env files, .env.local, Git folders and private data directory. Do not rerun the SQLite migration or create-admin command.
-2. In each folder run npm ci, npm test and npm run build. Review git status, commit the code changes and push to the matching existing GitHub repository.
-3. Deploy the backend first, then deploy the frontend promptly. This release uses donation capability version3 so the new minimal form will not use a backend that still requires the old full donor profile. Existing frontend2.3 also needs this matched update before payments are available against capability3.
-4. Keep MONGODB_URI, MONGODB_DB, Stripe settings and frontend API proxy variables as they are. There is no new database.
-5. Only after the client confirms that the charity is recognised by HMRC for tax purposes and that the CMS organisation name identifies the correct charity, set ENABLE_GIFT_AID=true in the BACKEND Vercel project's Production environment and redeploy that backend. Charity Commission registration alone is not confirmation of HMRC recognition. This update leaves that switch under your control.
-6. If that confirmation has not been obtained, keep ENABLE_GIFT_AID=false. Donations then use email/payment contact only and no Gift Aid opt-in appears.
+```bash
+npm ci
+npm test
+npm run build
+git status --short
+```
 
-## Acceptance checks
+4. Review the changed code files in VS Code Source Control, stage them, commit and push to the matching existing GitHub repository. Do not stage private environment files or data. Deploy the backend first and then the frontend using the existing Vercel projects. There is no need to migrate SQLite again or create a new admin.
+5. Keep the existing MongoDB and Stripe credentials, BACKEND_ORIGIN and VITE_API_URL settings.
 
-- Unchecked: no separate name, phone or home-address inputs; email remains required.
-- Checked: name and home address appear; missing required fields block submission.
-- Unticked again: old hidden values are not transmitted or saved; no Gift Aid declaration is retained on a subsequently submitted non-Gift-Aid donation.
-- The declaration names the current charity and covers only this gift, or this monthly instruction if monthly giving is selected.
-- Gift Aid does not change the amount charged to the donor.
-- Test one-off and monthly payments using matching Stripe test keys; verify paid status through the existing signed webhook flow. Actual Stripe payments have not been performed as part of this update.
-- Confirm the stored admin donation record includes the declaration text/version and timestamp when opted in, and payment contact alone when not opted in.
+## Gift Aid activation
 
-Automated backend checks and frontend rendering/payment-adapter checks cover these cases. A browser check with a local capabilities fixture verified expansion, required UK fields and removal of the details section on unticking. That fixture is not part of the deliverable. Current deployment, HMRC recognition and real provider delivery/payment checks remain in your account.
+The live API reported giftAid=false during this review. The requested charity name is confirmed, but HMRC recognition for tax purposes has not been confirmed in this conversation.
 
-Official sources:
-- https://www.gov.uk/guidance/gift-aid-declarations-claiming-tax-back-on-donations
-- https://www.gov.uk/claim-gift-aid/gift-aid-declarations
-- https://www.gov.uk/government/publications/charities-detailed-guidance-notes/chapter-3-gift-aid
+Only after the charity confirms that it is recognised by HMRC and eligible to claim Gift Aid, set this in the BACKEND Vercel project's Production variables and redeploy:
+
+```text
+ENABLE_GIFT_AID=true
+```
+
+Until that confirmation, keep it false. Ordinary donations remain available; the Gift Aid opt-in is hidden. Registration with the Charity Commission alone is not proof of HMRC tax recognition. Check the CMS Brand & contact name, organisation and charity number before enabling. The existing number 1041647 and contact details are preserved, not independently certified.
+
+## Charity administration
+
+The checkbox records consent; the charity must separately review eligibility and submit eligible claims to HMRC. Monitor donor requests to correct details or end future declarations, retain cancellation dates, and exclude refunded/ineligible gifts from claims. Maintain the required declaration/payment audit trail. HMRC's retention guidance distinguishes accounting periods and continuing declarations, so follow the linked guidance rather than deleting records automatically. Higher/additional rate personal relief is a separate donor claim.
+
+## Verification
+
+Frontend: 34 automated tests and TypeScript/Vite build. Backend: 36 tests and syntax build. Checks include preserved media/content, separate draft/public branding upgrades, repeat-safe updates, concurrent edits, paid declaration protection, postcode validation, optional Gift Aid data, header route and on-page payment adapter.
+
+Browser checks used a temporary local Gift Aid-enabled capabilities fixture with payments disabled: visible Donate link at 320px, 390px and 1440px widths; no horizontal overflow inside those viewports; mobile menu access; route to /donate; one form; initially unchecked Gift Aid; conditional details; invalid/valid UK postcodes; removal on unticking; requested charity name in the declaration and footer. The fixture and responsive QA page are removed from the deliverables. No actual Stripe payment or HMRC claim was made. This package has not been deployed from this workspace because GitHub write authentication is unavailable.
+
+## Official sources checked 12 December 2026
+
 - https://www.gov.uk/claim-gift-aid
-- https://docs.stripe.com/payments/accept-a-payment?payment-ui=elements&api-integration=checkout
+- https://www.gov.uk/claim-gift-aid/gift-aid-declarations
+- https://www.gov.uk/guidance/gift-aid-declarations-claiming-tax-back-on-donations
+- https://www.gov.uk/government/publications/charities-detailed-guidance-notes/chapter-3-gift-aid
+- https://www.gov.uk/donating-to-charity/gift-aid
